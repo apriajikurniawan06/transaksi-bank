@@ -1,0 +1,217 @@
+PENJELASAN, FUNGSI, DAN TUJUAN PROYEK MACHINE LEARNING
+Oleh: Apriaji Kurniawan
+
+1. GAMBARAN UMUM
+
+Proyek ini membangun alur machine learning untuk menganalisis data transaksi
+perbankan atau transaksi nasabah. Dataset yang digunakan berisi 2.537 baris
+dan 16 kolom awal. Data mencakup informasi transaksi, waktu transaksi, jenis
+transaksi, lokasi, kanal, data nasabah, durasi transaksi, jumlah percobaan
+login, dan saldo akun.
+
+Proyek terdiri atas dua tahapan utama:
+1. Clustering untuk mengelompokkan data transaksi menjadi segmen perilaku
+   tanpa menggunakan Target sebagai label.
+2. Klasifikasi untuk memprediksi segmen/cluster Target menggunakan fitur yang
+   telah diproses dari hasil clustering.
+
+Notebook clustering: [Clustering]_Submission_Akhir_BMLP_Apriaji_Kurniawan.ipynb
+Notebook klasifikasi: [Klasifikasi]_Submission_Akhir_BMLP_Apriaji_Kurniawan.ipynb
+
+
+2. TUJUAN PROYEK
+
+Tujuan utama proyek clustering adalah:
+- Menemukan pola atau kelompok transaksi yang memiliki karakteristik serupa.
+- Melakukan segmentasi pelanggan/transaksi berdasarkan jumlah, saldo, umur,
+  durasi, percobaan login, dan atribut transaksi lainnya.
+- Membantu analisis promosi, pemberian layanan, loyalitas pelanggan, serta
+  pengambilan keputusan berbasis data.
+- Mengubah hasil segmentasi yang tidak berlabel menjadi Target yang dapat
+  digunakan pada tahap klasifikasi.
+
+Tujuan utama proyek klasifikasi adalah:
+- Membangun model supervised learning yang dapat memprediksi cluster/segmen
+  dari data transaksi baru.
+- Membandingkan beberapa algoritma klasifikasi.
+- Melakukan tuning hyperparameter agar konfigurasi model terbaik diperoleh.
+- Mengevaluasi performa model menggunakan confusion matrix, accuracy,
+  precision, recall, dan F1-score.
+
+
+3. DATASET DAN FITUR
+
+Dataset awal: bank_transactions_with_target.csv
+Dataset hasil clustering:
+- data_clustering.csv
+- data_clustering_inverse.csv
+
+Fitur awal yang tersedia antara lain:
+- TransactionID dan AccountID sebagai identitas.
+- TransactionAmount sebagai nominal transaksi.
+- TransactionDate dan PreviousTransactionDate sebagai waktu transaksi.
+- TransactionType sebagai debit atau kredit.
+- Location sebagai lokasi transaksi.
+- DeviceID, IP Address, dan MerchantID sebagai informasi teknis/merchant.
+- Channel sebagai ATM, online, atau cabang.
+- CustomerAge dan CustomerOccupation sebagai profil nasabah.
+- TransactionDuration sebagai lama transaksi.
+- LoginAttempts sebagai jumlah percobaan login.
+- AccountBalance sebagai saldo akun.
+
+Dataset hasil clustering juga memuat fitur turunan:
+- AgeGroup dan AgeGroupEncoded sebagai pengelompokan usia.
+- BalanceGroup dan BalanceGroupEncoded sebagai pengelompokan saldo.
+- Target sebagai label hasil cluster.
+
+
+4. ALUR PROSES CLUSTERING
+
+Tahapan pada notebook clustering meliputi:
+
+a. Import library
+   Menggunakan pandas, NumPy, matplotlib, seaborn, scikit-learn, dan yellowbrick.
+
+b. Memuat dan meninjau data
+   Data dimuat dari sumber CSV, kemudian ditinjau menggunakan head(), info(),
+   dan describe() untuk memahami ukuran, tipe data, nilai kosong, dan statistik
+   numerik.
+
+c. Pembersihan data
+   Nilai kosong ditangani, duplikasi diperiksa/dihapus jika ada, dan kolom yang
+   tidak relevan untuk pemodelan dipertimbangkan untuk dihapus.
+
+d. Rekayasa dan pemrosesan fitur
+   Tanggal diproses menjadi bentuk numerik, nilai kategorikal dikonversi dengan
+   LabelEncoder atau encoding yang sesuai, serta fitur numerik dinormalisasi
+   menggunakan MinMaxScaler atau StandardScaler.
+
+e. Penentuan jumlah cluster
+   Elbow Method dan Silhouette Score digunakan untuk membandingkan beberapa
+   jumlah cluster dan menentukan K yang paling sesuai.
+
+f. Pembangunan model clustering
+   K-Means digunakan untuk membagi data ke dalam beberapa kelompok. Model
+   menyimpan pola pusat cluster dan memberikan label kelompok pada setiap baris.
+
+g. PCA
+   Principal Component Analysis (PCA) digunakan untuk mereduksi dimensi sehingga
+   hasil cluster dapat divisualisasikan dalam ruang dua dimensi.
+
+h. Interpretasi hasil
+   Label cluster dianalisis berdasarkan rata-rata fitur asli. Fitur numerik
+   kembali dikonversi ke skala awal dengan inverse transform agar hasil mudah
+   dipahami. Data hasil interpretasi disimpan sebagai data_clustering_inverse.csv.
+
+i. Penyimpanan model
+   Model clustering, scaler/PCA, dan artefak terkait disimpan dalam file .h5.
+
+5. ALUR PROSES KLASIFIKASI
+
+Tahapan pada notebook klasifikasi meliputi:
+
+a. Memuat data hasil clustering
+   Notebook menggunakan data_clustering_inverse.csv yang memuat kolom Target.
+   Dataset ini menjadi dataset supervised learning.
+
+b. Pemisahan data
+   Fitur dipisahkan dari kolom Target. Data dibagi menjadi 80% data latih dan
+   20% data uji. Pada evaluasi awal diketahui jumlah data latih 1.833 baris
+   dan data uji 459 baris.
+
+c. Pembersihan dan encoding
+   Kolom identitas atau kolom yang tidak diperlukan untuk prediksi dihapus,
+   fitur kategorikal diubah menjadi numerik menggunakan one-hot encoding,
+   nilai kosong ditangani dengan SimpleImputer, dan fitur diskalakan dengan
+   StandardScaler.
+
+d. Model baseline
+   Decision Tree digunakan sebagai model awal klasifikasi.
+   Konfusion matrix, accuracy, precision, recall, dan F1-score digunakan sebagai
+   ukuran evaluasi. Pada hasil baseline, akurasi Decision Tree adalah sekitar
+   33%.
+
+e. Eksplorasi model
+   Random Forest, Logistic Regression, dan K-Nearest Neighbors (KNN) dilatih
+   untuk membandingkan performa.
+
+f. Hyperparameter tuning
+   GridSearchCV dengan cross-validation 3-fold digunakan untuk mencari parameter
+   terbaik. Parameter yang dicoba meliputi:
+   - Random Forest: jumlah pohon, kedalaman maksimum, dan minimum split.
+   - Logistic Regression: nilai C dan solver.
+   - KNN: jumlah tetangga dan metode bobot.
+
+g. Evaluasi model tuning
+   Hasil evaluasi pada data uji adalah:
+   - K-Nearest Neighbors: akurasi sekitar 35,51%.
+   - Random Forest: akurasi sekitar 33,77%.
+   - Logistic Regression: akurasi sekitar 33,55%.
+   Dengan demikian, KNN menjadi model dengan akurasi tertinggi pada hasil tersebut,
+   meskipun performanya masih tergolong rendah dan membutuhkan peningkatan.
+
+h. Penyimpanan model
+   Model hasil training, eksplorasi, dan tuning disimpan sebagai file joblib dengan
+   ekstensi .h5 agar dapat digunakan kembali untuk prediksi.
+
+
+6. FUNGSI SETIAP ARTEFAK UTAMA
+
+- model_clustering.h5
+  Menyimpan model K-Means hasil clustering.
+
+- PCA_model_clustering.h5
+  Menyimpan model PCA untuk reduksi dimensi dan visualisasi cluster.
+
+- decision_tree_model.h5
+  Menyimpan model klasifikasi Decision Tree baseline.
+
+- explore_logistic_regression_classification.h5
+  Menyimpan model Logistic Regression eksplorasi.
+
+- tuning_classification.h5
+  Menyimpan model klasifikasi terbaik yang dipilih untuk hasil tuning.
+
+Catatan: Notebook klasifikasi juga menyimpan model Random Forest dan KNN yang
+dieksplorasi/tuning dengan nama explore_*_classification.h5 dan
+tuning_*_classification.h5. Nama file actual yang sudah tersedia di workspace
+perlu dipastikan kembali karena notebook menuliskan beberapa model tambahan.
+
+- data_clustering.csv
+  Dataset hasil clustering dalam skala terproses/dinormalisasi.
+
+- data_clustering_inverse.csv
+  Dataset hasil clustering yang telah dikembalikan ke nilai interpretable
+  untuk mempermudah analisis dan digunakan sebagai data klasifikasi.
+
+
+7. MANFAAT DAN PENGGUNAAN
+
+Hasil proyek dapat digunakan untuk:
+- Mengelompokkan nasabah atau transaksi berdasarkan perilaku.
+- Menentukan kelompok nasabah bernilai tinggi atau berisiko.
+- Membuat kampanye pemasaran dan layanan yang lebih sesuai untuk setiap segmen.
+- Melakukan prediksi segmen secara otomatis pada transaksi atau nasabah baru.
+- Mendukung dashboard analitik dan pengambilan keputusan bisnis.
+
+Karena cluster merupakan hasil pengelompokan data, perlu dilakukan interpretasi
+bisnis terhadap makna setiap Target agar labelnya memiliki nama segmen yang
+jelas, misalnya segmen bernilai tinggi, segmen berisiko, atau segmen transaksi
+aktivitas rendah.
+
+
+8. HASIL DAN CATATAN
+
+Alur clustering menghasilkan dataset berlabel Target yang berasal dari hasil
+segmentasi. Tahap klasifikasi membuktikan bahwa informasi cluster dapat dipelajari
+kembali oleh model supervised learning.
+
+Namun, akurasi model klasifikasi masih sekitar 33-36%, sehingga model belum
+memiliki performa yang cukup kuat untuk penggunaan produksi. Peningkatan dapat
+dilakukan dengan:
+- Menambah atau memperbaiki fitur.
+- Mengatasi ketidakseimbangan Target.
+- Melakukan seleksi fitur.
+- Mengevaluasi pipeline preprocessing secara konsisten.
+- Mencoba model yang lebih kompleks.
+- Melakukan tuning yang lebih luas dan validasi silang yang lebih kuat.
