@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Segmentasi dan Klasifikasi Transaksi Perbankan
 
 Proyek machine learning untuk menemukan kelompok pola transaksi nasabah dan
@@ -142,3 +143,7 @@ Ringkasan fungsi, tujuan, alur, dan artefak proyek tersedia di
 
 Lisensi belum ditentukan. Tambahkan file `LICENSE` sebelum distribusi ulang
 atau penggunaan proyek oleh pihak lain.
+=======
+# transaksi-bank
+Proyek ini membangun alur machine learning untuk menganalisis data transaksi perbankan atau transaksi nasabah. Dataset yang digunakan berisi 2.537 baris dan 16 kolom awal. Data mencakup informasi transaksi, waktu transaksi, jenis transaksi, lokasi, kanal, data nasabah, durasi transaksi, jumlah percobaan login, dan saldo akun.
+>>>>>>> origin/main
